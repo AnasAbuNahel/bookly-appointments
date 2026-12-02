@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Charter", "Georgia", "Times New Roman", serif;
+  --color-cream: #faf7f2;
+  --color-sand: #f1ebe1;
+  --color-pine-900: #0f2e2c;
+  --color-pine-800: #134e4a;
+  --color-pine-700: #115e59;
+  --color-gold: #fde68a;
+}
+
+@layer base {
+  html { -webkit-font-smoothing: antialiased; }
+  body { @apply bg-cream text-stone-800; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-pine-700; }
+}
+
+@utility btn-pine {
+  @apply inline-flex items-center justify-center gap-2 rounded-full bg-pine-800 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-pine-900/20 transition hover:bg-pine-900 active:scale-[.98] disabled:pointer-events-none disabled:opacity-40;
+}
+@utility btn-outline {
+  @apply inline-flex items-center justify-center gap-2 rounded-full border border-stone-300 bg-white px-5 py-2.5 text-sm font-semibold transition hover:border-stone-400 active:scale-[.98] disabled:opacity-40;
+}
+@utility field {
+  @apply w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-stone-400 focus:border-pine-700 focus:ring-4 focus:ring-pine-700/10;
+}
+@utility tile {
+  @apply rounded-2xl border border-stone-200/80 bg-white shadow-sm;
+}

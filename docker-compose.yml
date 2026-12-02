@@ -1,0 +1,51 @@
+x-backend-env: &backend-env
+  SECRET_KEY: ${SECRET_KEY:-change-me}
+  JWT_SECRET_KEY: ${JWT_SECRET_KEY:-change-me-to-a-random-string-of-32-plus-chars}
+  DATABASE_URL: postgresql+psycopg://bookly:bookly@db:5432/bookly
+  RATELIMIT_STORAGE_URI: redis://redis:6379/0
+  JWT_COOKIE_SECURE: "False" # local http only; keep True behind HTTPS
+  BUSINESS_NAME: ${BUSINESS_NAME:-Glow Clinic}
+  BUSINESS_TZ: ${BUSINESS_TZ:-Asia/Dubai}
+  PUBLIC_URL: http://localhost:8083
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  MAIL_FROM: ${MAIL_FROM:-bookings@example.com}
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: bookly
+      POSTGRES_USER: bookly
+      POSTGRES_PASSWORD: bookly
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bookly"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+
+  backend:
+    build: ./backend
+    environment: *backend-env
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_started }
+
+  # Sends queued confirmation / reminder / cancellation emails every minute (outbox pattern)
+  mailer:
+    build: ./backend
+    environment: *backend-env
+    command: ["sh", "-c", "while true; do flask --app wsgi send-emails; sleep 60; done"]
+    depends_on: [backend]
+
+  frontend:
+    build: ./frontend
+    ports: ["8083:80"]
+    depends_on: [backend]
+
+volumes:
+  pgdata:
